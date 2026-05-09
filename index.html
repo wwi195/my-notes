@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学習ノート</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --surface2: #f0efe9;
+      --border: rgba(0,0,0,0.1);
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b66;
+      --text-muted: #a8a8a2;
+      --accent: #3a5a40;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* フォームエリア */
+    .form-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-card h2 {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-row {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.6;
+    }
+
+    .form-bottom {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .form-bottom .form-row {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    button#add-btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    button#add-btn:hover { opacity: 0.85; }
+    button#add-btn:active { opacity: 0.7; }
+
+    /* ノート一覧 */
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .notes-header span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    #notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 3rem 0;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .note-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .note-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .note-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .tag-programming { background: #deeaf7; color: #1a4a80; }
+    .tag-math        { background: #e8e5fb; color: #3a2fa0; }
+    .tag-language    { background: #d8f0e4; color: #1a6040; }
+    .tag-other       { background: #e8e6e0; color: #4a4840; }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px;
+      transition: color 0.15s;
+    }
+
+    .delete-btn:hover { color: #c0392b; }
+
+    .note-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .note-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>学習ノート</h1>
+      <p>学んだことを記録していこう</p>
+    </header>
+
+    <!-- 入力フォーム -->
+    <div class="form-card">
+      <h2>新しいノートを追加</h2>
+      <div class="form-row">
+        <label for="note-title">タイトル</label>
+        <input type="text" id="note-title" placeholder="例：Flexboxの使い方">
+      </div>
+      <div class="form-row">
+        <label for="note-body">内容</label>
+        <textarea id="note-body" placeholder="学んだことを書いてみよう..."></textarea>
+      </div>
+      <div class="form-bottom">
+        <div class="form-row">
+          <label for="note-tag">カテゴリ</label>
+          <select id="note-tag">
+            <option value="programming">プログラミング</option>
+            <option value="math">数学</option>
+            <option value="language">語学</option>
+            <option value="other">その他</option>
+          </select>
+        </div>
+        <button id="add-btn">追加する</button>
+      </div>
+    </div>
+
+    <!-- ノート一覧 -->
+    <div class="notes-header">
+      <span id="note-count"></span>
+    </div>
+    <div id="notes-list">
+      <p class="empty">まだノートがありません。<br>上のフォームから追加してみよう！</p>
+    </div>
+  </div>
+
+  <script>
+    const tagLabels = {
+      programming: 'プログラミング',
+      math: '数学',
+      language: '語学',
+      other: 'その他'
+    };
+
+    let notes = [];
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate() {
+      return new Date().toLocaleDateString('ja-JP', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+
+    function render() {
+      const list = document.getElementById('notes-list');
+      const countEl = document.getElementById('note-count');
+
+      if (notes.length === 0) {
+        list.innerHTML = '<p class="empty">まだノートがありません。<br>上のフォームから追加してみよう！</p>';
+        countEl.textContent = '';
+        return;
+      }
+
+      countEl.textContent = notes.length + ' 件';
+
+      list.innerHTML = [...notes].reverse().map((n, ri) => {
+        const i = notes.length - 1 - ri;
+        return `
+          <div class="note-card">
+            <div class="note-top">
+              <span class="note-title">${escapeHtml(n.title)}</span>
+              <div class="note-right">
+                <span class="tag tag-${n.tag}">${tagLabels[n.tag]}</span>
+                <button class="delete-btn" onclick="deleteNote(${i})" title="削除">✕</button>
+              </div>
+            </div>
+            <p class="note-body">${escapeHtml(n.body)}</p>
+            <p class="note-date">${n.date}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteNote(i) {
+      if (confirm('このノートを削除しますか？')) {
+        notes.splice(i, 1);
+        render();
+      }
+    }
+
+    document.getElementById('add-btn').addEventListener('click', () => {
+      const title = document.getElementById('note-title').value.trim();
+      const body  = document.getElementById('note-body').value.trim();
+      const tag   = document.getElementById('note-tag').value;
+
+      if (!title || !body) {
+        alert('タイトルと内容を入力してください');
+        return;
+      }
+
+      notes.push({ title, body, tag, date: formatDate() });
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-body').value = '';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
