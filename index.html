@@ -284,7 +284,13 @@
       other: 'その他'
     };
 
-    let notes = [];
+    // ブラウザに保存されたノートを読み込む
+    let notes = JSON.parse(localStorage.getItem('my-notes') || '[]');
+
+    // ノートをブラウザに保存する
+    function saveNotes() {
+      localStorage.setItem('my-notes', JSON.stringify(notes));
+    }
 
     function escapeHtml(str) {
       return str
@@ -333,6 +339,7 @@
     function deleteNote(i) {
       if (confirm('このノートを削除しますか？')) {
         notes.splice(i, 1);
+        saveNotes();
         render();
       }
     }
@@ -350,6 +357,7 @@
       notes.push({ title, body, tag, date: formatDate() });
       document.getElementById('note-title').value = '';
       document.getElementById('note-body').value = '';
+      saveNotes();
       render();
     });
 
